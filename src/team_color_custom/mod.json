@@ -1,0 +1,11 @@
+{
+  "id": "team_color_custom",
+  "name": "敌我颜色自定义",
+  "short_name": "敌我配色",
+  "version": "0.1.0",
+  "author": "tafcear",
+  "description": "小地图、兵牌卡片与头顶兵牌敌我颜色自定义；全中文设置，一键预设，关闭后精确恢复。需要 DefiladeSE 1.4.0。",
+  "priority": 100,
+  "depends": [],
+  "entry": "main.gd"
+}

@@ -1,0 +1,20 @@
+# 本地参考快照与备份，不进入公开仓库
+reference/
+backups/
+
+# 测试输出、截图、日志与安装包
+artifacts/
+dist/
+*.log
+
+# 临时文件
+tmp/
+__pycache__/
+*.pyc
+.workspace-managed
+
+# Windows / 编辑器
+Thumbs.db
+.DS_Store
+.vscode/
+.idea/
