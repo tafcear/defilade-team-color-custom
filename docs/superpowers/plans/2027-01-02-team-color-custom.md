@@ -15,7 +15,7 @@
 - 每次部署和局内操作前必须确认 `Defilade.exe` 未运行且无可见 Defilade 窗口；发现用户已开局则立即停止并报告。
 - 新模组为 `mods\team_color_custom\`，不得修改 PCK、DefiladeSE、`libsentry_orig.dll`、PLA、兵种限制、Tier Unlock、空投及其他现有模组。
 - F9 标签、说明、选项、按钮和提示全部使用中文。
-- 默认 `enabled=true`，三个范围开关均为 `true`，默认预设为原版蓝红：友军 `(41,97,189)`，敌军 `(199,56,41)`。
+- 默认 `enabled=true`，两个范围开关均为 `true`，默认预设为原版蓝红：友军 `(41,97,189)`，敌军 `(199,56,41)`。
 - 青橙高辨识：友军 `(53,200,255)`，敌军 `(255,138,61)`；蓝黄高对比：友军 `(77,159,255)`，敌军 `(255,212,71)`。
 - 只改 RGB，保留每个目标原 alpha；恢复使用修改前快照，不能用原版预设代替恢复。
 - 使用 `api.get_player_team()` 和 `api.is_online_mp()`；联机时恢复并停止应用。
@@ -25,6 +25,12 @@
 - 每个任务先写失败测试，确认失败原因正确，再写最小实现并确认通过；每个任务结束后进行独立审查和 Git 提交。
 - 未经用户明确选择，不启动子代理；当前会话内逐任务执行。
 
+## 实施修订（局内探测后）
+
+- 原 Task 6 与 Task 7 合并为“兵牌卡片与头顶标识换色”，实现文件改为 `src/team_color_custom/unit_marks_adapter.gd`。
+- `UnitRoster` 与 `UnitMarks` 共享 `ours/theirs` 的 `col`，且原生刷新会重建颜色；适配器在自身 `_process` 中仅对已缓存条目重新应用目标色，低频补扫仅用于发现新节点和条目。
+- F9 范围开关合并为 `unit_marks_enabled`，注册设置总数为 11 项；原 Task 7 不再单独开发覆盖层。
+
 ## File Map
 
 - `src/team_color_custom/mod.json`：中文模组清单。
@@ -32,8 +38,7 @@
 - `src/team_color_custom/palette.gd`：预设、RGB 限制和 Color 生成。
 - `src/team_color_custom/snapshot_store.gd`：原生颜色、主题样式、主题颜色的快照、所有权检查与恢复。
 - `src/team_color_custom/radar_adapter.gd`：雷达直接改色和只读时的绘制兜底。
-- `src/team_color_custom/card_adapter.gd`：原生兵牌卡片的独立样式副本改色。
-- `src/team_color_custom/marker_adapter.gd`：原生头顶兵牌改色及可见性过滤。
+- `src/team_color_custom/unit_marks_adapter.gd`：共享兵牌卡片与头顶标识颜色源的可逆改色及可见性过滤。
 - `src/team_color_custom/targets.json`：由只读探测生成并人工核对的当前版本目标映射。
 - `tests/test_runner.gd`：游戏内单元测试入口，写 JSON 结果并正常退出测试进程。
 - `tests/fixtures/readonly_radar.gd`：只读常量测试夹具。
@@ -53,7 +58,6 @@
 **Files:**
 - Create: `.gitignore`
 - Create: `src/team_color_custom/mod.json`
-- Create: `src/team_color_custom/main.gd`
 - Create: `tests/test_runner.gd`
 - Create: `tools/run_tests.py`
 - Create: `tools/protected_integrity.py`
@@ -362,29 +366,29 @@ extends RefCounted
 
 var _records: Dictionary = {}
 
-func _has_prop(obj: Object, prop: String) -> bool:
+func _has_prop(obj: Object, prop_name: String) -> bool:
 	for p in obj.get_property_list():
-		if str(p.get("name", "")) == prop:
+		if str(p.get("name", "")) == prop_name:
 			return true
 	return false
 
-func recolor_property(node: Object, prop: String, color: Color) -> bool:
-	if node == null or not is_instance_valid(node) or not _has_prop(node, prop):
+func recolor_property(node: Object, prop_name: String, color: Color) -> bool:
+	if node == null or not is_instance_valid(node) or not _has_prop(node, prop_name):
 		return false
-	var before_v = node.get(prop)
+	var before_v = node.get(prop_name)
 	if not (before_v is Color):
 		return false
 	var before: Color = before_v
-	var key := "%d:p:%s" % [node.get_instance_id(), prop]
+	var key := "%d:p:%s" % [node.get_instance_id(), prop_name]
 	if not _records.has(key):
-		_records[key] = {"kind": "property", "node": node, "original": before, "applied": before, "prop": prop}
+		_records[key] = {"kind": "property", "node": node, "original": before, "applied": before, "prop": prop_name}
 	var rec: Dictionary = _records[key]
-	if node.get(prop) != rec["applied"]:
+	if node.get(prop_name) != rec["applied"]:
 		return false
 	var desired := Color(color.r, color.g, color.b, before.a)
-	node.set(prop, desired)
-	if node.get(prop) != desired:
-		node.set(prop, before)
+	node.set(prop_name, desired)
+	if node.get(prop_name) != desired:
+		node.set(prop_name, before)
 		return false
 	rec["applied"] = desired
 	return true
