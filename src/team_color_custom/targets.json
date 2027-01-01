@@ -1,0 +1,47 @@
+{
+  "game_version": "0.1.283",
+  "radar": {
+    "script": "res://scripts/ui/rts_radar.gd",
+    "node_names": ["Radar", "CompactRadar"],
+    "friend_property": "COL_FRIEND",
+    "enemy_property": "COL_ENEMY",
+    "live_friend_property": "COL_LIVE",
+    "world_to_map_method": "_world_to_map",
+    "friend_lists": ["_friends", "_friend_vehicles", "_friend_squads"],
+    "enemy_list": "_contacts",
+    "verified_writable": true
+  },
+  "unit_marks": {
+    "script": "res://scripts/ui/unit_marks.gd",
+    "node_name": "UnitMarks",
+    "friend_list": "ours",
+    "enemy_list": "theirs",
+    "entry_color": "col",
+    "refresh_method": "_refresh",
+    "native_rebuilds_colors": true,
+    "native_friend_sample": "(0.24, 0.62, 1.0, 1.0)"
+  },
+  "unit_roster": {
+    "script": "res://scripts/ui/unit_roster.gd",
+    "node_name": "UnitRoster",
+    "marks_property": "marks",
+    "items_property": "_items",
+    "rebuild_method": "_rebuild",
+    "shares_unit_marks_colors": true
+  },
+  "player_identity": {
+    "mode": "native_color",
+    "local_flag": "mine",
+    "native_colors": {
+      "4363D8": {"seat": "w1", "side": "ours", "label": "我"},
+      "FFE119": {"seat": "w2", "side": "ours", "label": "友军 2"},
+      "3CB54B": {"seat": "w3", "side": "ours", "label": "友军 3"},
+      "E6194B": {"seat": "e1", "side": "theirs", "label": "敌方 1"},
+      "F4F4F0": {"seat": "e2", "side": "theirs", "label": "敌方 2"},
+      "F58231": {"seat": "e3", "side": "theirs", "label": "敌方 3"}
+    },
+    "verified_match": "3v3",
+    "enemy_counts": {"E6194B": 7, "F4F4F0": 7, "F58231": 11},
+    "friendly_counts": {"4363D8": 4, "FFE119": 7, "3CB54B": 11}
+  }
+}

@@ -7,8 +7,9 @@ artifacts/
 dist/
 *.log
 
-# 临时文件
+# 临时文件与隔离工作树
 tmp/
+.worktrees/
 __pycache__/
 *.pyc
 .workspace-managed
