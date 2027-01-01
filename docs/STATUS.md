@@ -5,7 +5,8 @@
 ## 当前分支
 
 - 开发分支：`feature/team-color-custom`
-- 当前整理提交：`870efbe fix: show player palette above F9`
+- 公开仓库：https://github.com/tafcear/defilade-team-color-custom
+- 评审：[PR #1](https://github.com/tafcear/defilade-team-color-custom/pull/1)，未合并。
 - 模组版本：开发中，尚未发布安装包。
 
 ## 已完成
@@ -45,7 +46,7 @@
 - 原版兵模臂章材质同步尚未实现。
 - PLA 不在支持范围内，不修改 PLA 或其文件。
 - 尚未制作安装包。
-- 最新源码需继续同步到 GitHub 远端。
+- 两张实测截图尚待通过支持二进制的通道上传；README 暂不显示失效图片链接。
 
 ## 验收证据
 
