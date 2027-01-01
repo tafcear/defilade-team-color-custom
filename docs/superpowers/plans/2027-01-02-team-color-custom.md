@@ -58,6 +58,7 @@
 **Files:**
 - Create: `.gitignore`
 - Create: `src/team_color_custom/mod.json`
+- Create: `src/team_color_custom/main.gd`
 - Create: `tests/test_runner.gd`
 - Create: `tools/run_tests.py`
 - Create: `tools/protected_integrity.py`
@@ -366,29 +367,29 @@ extends RefCounted
 
 var _records: Dictionary = {}
 
-func _has_prop(obj: Object, prop_name: String) -> bool:
+func _has_prop(obj: Object, prop: String) -> bool:
 	for p in obj.get_property_list():
-		if str(p.get("name", "")) == prop_name:
+		if str(p.get("name", "")) == prop:
 			return true
 	return false
 
-func recolor_property(node: Object, prop_name: String, color: Color) -> bool:
-	if node == null or not is_instance_valid(node) or not _has_prop(node, prop_name):
+func recolor_property(node: Object, prop: String, color: Color) -> bool:
+	if node == null or not is_instance_valid(node) or not _has_prop(node, prop):
 		return false
-	var before_v = node.get(prop_name)
+	var before_v = node.get(prop)
 	if not (before_v is Color):
 		return false
 	var before: Color = before_v
-	var key := "%d:p:%s" % [node.get_instance_id(), prop_name]
+	var key := "%d:p:%s" % [node.get_instance_id(), prop]
 	if not _records.has(key):
-		_records[key] = {"kind": "property", "node": node, "original": before, "applied": before, "prop": prop_name}
+		_records[key] = {"kind": "property", "node": node, "original": before, "applied": before, "prop": prop}
 	var rec: Dictionary = _records[key]
-	if node.get(prop_name) != rec["applied"]:
+	if node.get(prop) != rec["applied"]:
 		return false
 	var desired := Color(color.r, color.g, color.b, before.a)
-	node.set(prop_name, desired)
-	if node.get(prop_name) != desired:
-		node.set(prop_name, before)
+	node.set(prop, desired)
+	if node.get(prop) != desired:
+		node.set(prop, before)
 		return false
 	rec["applied"] = desired
 	return true
